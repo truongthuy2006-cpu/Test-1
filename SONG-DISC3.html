@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TỰ HỌC VỀ D.I.S.C.</title>
+  <style>
+    :root {
+      --bg1: #f7f8fc;
+      --bg2: #eef2ff;
+      --text: #172033;
+      --muted: #5b6475;
+      --card: #ffffff;
+      --line: #dbe2f0;
+      --accent: #315efb;
+      --accent2: #6c8cff;
+      --ok: #0f9d58;
+      --warn: #f59e0b;
+      --shadow: 0 20px 50px rgba(35, 54, 98, 0.12);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, #ffffff 0%, var(--bg2) 30%, var(--bg1) 70%);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 36px; }
+    .top { display: grid; grid-template-columns: 1.3fr .7fr; gap: 18px; align-items: stretch; margin-bottom: 18px; }
+    .panel { background: rgba(255,255,255,.78); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.7); box-shadow: var(--shadow); border-radius: var(--radius); padding: 20px 22px; }
+    h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.15; }
+    .sub { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; height: 100%; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .stat .num { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+    .stat .label { color: var(--muted); font-size: 13px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 18px; }
+    button { border: 0; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform .15s ease, opacity .15s ease, background .2s ease; }
+    button:hover { transform: translateY(-1px); }
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: white; color: var(--text); border: 1px solid var(--line); }
+    .success { background: #eaf7ef; color: #0d7a45; border: 1px solid #cfead9; }
+    .danger { background: #fff2f2; color: #bb2d3b; border: 1px solid #ffd2d7; }
+    .warning { background: #fff8e8; color: #a16207; border: 1px solid #fde6b2; }
+    .status-line { margin: 10px 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; }
+    .status-pill.remembered { color: #0d7a45; background: #ebfbf1; border-color: #cfead9; }
+    .status-pill.unremembered { color: #8a5a00; background: #fff8e8; border-color: #fde6b2; }
+    .flash-area { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+    .card-shell { background: transparent; perspective: 1400px; min-height: 460px; }
+    .flashcard { position: relative; width: 100%; min-height: 460px; transform-style: preserve-3d; transition: transform .55s ease; }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 28px; background: linear-gradient(135deg, #ffffff 0%, #f9fbff 100%); box-shadow: var(--shadow); border: 1px solid rgba(219,226,240,.95); overflow: hidden; display: flex; flex-direction: column; }
+    .face.back { transform: rotateY(180deg); background: linear-gradient(135deg, #fdfefe 0%, #f2fff7 100%); }
+    .flashcard.state-known .face.front { background: linear-gradient(135deg, #f2fff7 0%, #e7f8ef 100%); border-color: #cfead9; }
+    .flashcard.state-known .face.back { background: linear-gradient(135deg, #ecfff4 0%, #dbf7e7 100%); border-color: #cfead9; }
+    .flashcard.state-unknown .face.front { background: linear-gradient(135deg, #fffdf6 0%, #fff5db 100%); border-color: #fde6b2; }
+    .flashcard.state-unknown .face.back { background: linear-gradient(135deg, #fffaf0 0%, #fff1cf 100%); border-color: #fde6b2; }
+    .face-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .2px; }
+    .badge { background: #eef3ff; color: var(--accent); padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .badge.ok { background: #ebfbf1; color: var(--ok); }
+    .face-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 30px 28px; text-align: center; }
+    .content { font-size: clamp(22px, 3vw, 34px); line-height: 1.45; font-weight: 800; max-width: 90%; white-space: pre-wrap; }
+    .answer { font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; line-height: 1.55; }
+    .hint { padding: 14px 20px 20px; text-align: center; font-size: 13px; color: var(--muted); }
+    .side { display: grid; gap: 16px; }
+    .progress, .tips { background: rgba(255,255,255,.88); box-shadow: var(--shadow); border-radius: 24px; padding: 18px; border: 1px solid rgba(219,226,240,.95); }
+    .progress h3, .tips h3 { margin: 0 0 12px; font-size: 17px; }
+    .bar { width: 100%; height: 12px; background: #edf1f7; border-radius: 999px; overflow: hidden; margin: 10px 0 8px; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s ease; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .tips ul { padding-left: 18px; margin: 10px 0 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .footer { margin-top: 18px; color: var(--muted); font-size: 13px; text-align: center; }
+    .search { display: flex; gap: 10px; margin-top: 12px; }
+    input[type="text"] { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; outline: none; background: white; }
+    .small-btn { white-space: nowrap; }
+    .session-line { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; color:var(--muted); font-size:14px; }
+    .pill { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); padding:8px 12px; border-radius:999px; }
+    .overlay { position:fixed; inset:0; background:rgba(14,20,35,.42); display:flex; align-items:center; justify-content:center; padding:20px; z-index:1000; }
+    .overlay.hidden { display:none; }
+    .start-card { width:min(680px, 100%); background:#fff; border-radius:30px; box-shadow: var(--shadow); padding:28px; border:1px solid rgba(219,226,240,.95); }
+    .start-card h2 { margin:0 0 10px; font-size:32px; }
+    .start-card p { color:var(--muted); line-height:1.6; margin:0 0 16px; }
+    .start-grid { display:grid; gap:16px; }
+    .option-row { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+    .option-btn { background:#fff; border:1px solid var(--line); color:var(--text); padding:14px 10px; border-radius:16px; font-weight:800; }
+    .option-btn.active { background:#eef3ff; color:var(--accent); border-color:#bfd0ff; }
+    .label { font-size:14px; font-weight:700; margin-bottom:8px; }
+    .checkbox { display:flex; align-items:center; gap:10px; padding:14px 16px; background:#fffdf6; border:1px solid #f7e5b0; border-radius:16px; }
+    .checkbox input { width:18px; height:18px; }
+    .start-actions { display:flex; justify-content:space-between; gap:10px; margin-top:6px; flex-wrap:wrap; }
+    .empty-note { color: #a16207; background:#fff8e8; border:1px solid #fde6b2; padding:10px 12px; border-radius:12px; font-size:14px; display:none; }
+    @media (max-width: 900px) { .top, .flash-area { grid-template-columns: 1fr; } .card-shell, .flashcard { min-height: 400px; } .content { max-width: 100%; } .option-row { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 560px) { .option-row { grid-template-columns: repeat(2,1fr); } .start-card h2 { font-size:28px; } }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="startOverlay">
+    <div class="start-card">
+      <h2>TỰ HỌC VỀ D.I.S.C.</h2>
+      <p>Nhập tên người học và chọn số câu muốn ôn trong lượt này. Sếp cũng có thể bật chế độ chỉ xem lại các thẻ chưa nhớ để ôn nhanh hơn.</p>
+      <div class="start-grid">
+        <div>
+          <div class="label">Tên người học</div>
+          <input id="studentName" type="text" placeholder="Ví dụ: Trần Đức Sông" />
+        </div>
+        <div>
+          <div class="label">Số câu muốn ôn</div>
+          <div class="option-row" id="countOptions">
+            <button type="button" class="option-btn" data-count="10">10 câu</button>
+            <button type="button" class="option-btn" data-count="20">20 câu</button>
+            <button type="button" class="option-btn active" data-count="30">30 câu</button>
+            <button type="button" class="option-btn" data-count="40">40 câu</button>
+            <button type="button" class="option-btn" data-count="50">50 câu</button>
+          </div>
+        </div>
+        <label class="checkbox">
+          <input id="onlyUnknownStart" type="checkbox" />
+          <span>Chỉ xem lại các thẻ chưa nhớ</span>
+        </label>
+        <div class="empty-note" id="emptyUnknownNote">Hiện chưa có thẻ nào được đánh dấu đã nhớ, nên chế độ này sẽ dùng toàn bộ bộ thẻ.</div>
+        <div class="start-actions">
+          <button type="button" class="secondary" onclick="fillLastName()">Dùng tên gần nhất</button>
+          <button type="button" class="primary" onclick="startSession()">Bắt đầu ôn tập</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="top">
+      <div class="panel">
+        <h1>TỰ HỌC VỀ D.I.S.C.</h1>
+        <p class="sub">Bộ 50 thẻ ôn tập giúp hiểu sâu bản chất, đặc điểm, cách giao tiếp và những hiểu lầm thường gặp về DISC.</p>
+        <div class="search">
+          <input id="searchInput" type="text" placeholder="Tìm theo từ khóa, ví dụ: nhóm D, bán hàng, giao tiếp..." />
+          <button class="secondary small-btn" onclick="applySearch()">Tìm</button>
+          <button class="secondary small-btn" onclick="clearSearch()">Xóa</button>
+        </div>
+        <div class="session-line">
+          <span class="pill" id="learnerPill">Người học: Chưa nhập tên</span>
+          <span class="pill" id="sessionCountPill">Phiên học: 30 câu</span>
+          <span class="pill" id="reviewModePill">Chế độ: Toàn bộ thẻ</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="stats">
+          <div class="stat"><div class="num" id="totalCount">0</div><div class="label">Tổng số thẻ</div></div>
+          <div class="stat"><div class="num" id="currentIndexTop">0 / 0</div><div class="label">Vị trí hiện tại</div></div>
+          <div class="stat"><div class="num" id="studiedCount">0</div><div class="label">Đã xem</div></div>
+          <div class="stat"><div class="num" id="modeText">Toàn bộ</div><div class="label">Chế độ học</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="secondary" onclick="prevCard()">← Thẻ trước</button>
+      <button class="primary" onclick="flipCard()">Lật thẻ</button>
+      <button class="secondary" onclick="nextCard()">Thẻ sau →</button>
+      <button class="secondary" onclick="shuffleCards()">Trộn thẻ</button>
+      <button class="success" onclick="markKnown()">Đã nhớ (A)</button>
+      <button class="secondary" onclick="unmarkKnown()" id="unmarkBtn">Bỏ đã nhớ (Z)</button>
+      <button class="warning" onclick="toggleUnknownReview()" id="unknownToggleBtn">Chỉ xem thẻ chưa nhớ: Tắt</button>
+      <button class="danger" onclick="openStartScreen()">Bắt đầu lượt mới</button>
+    </div>
+
+    <div class="flash-area">
+      <div class="card-shell">
+        <div class="flashcard" id="flashcard">
+          <div class="face front">
+            <div class="face-head"><span>CÂU HỎI</span><span class="badge" id="frontBadge">Thẻ 1</span></div>
+            <div class="face-body"><div class="content" id="questionText"></div></div>
+            <div class="hint">Bấm “Lật thẻ” hoặc phím Space để xem đáp án</div>
+          </div>
+          <div class="face back">
+            <div class="face-head"><span>CÂU TRẢ LỜI</span><span class="badge ok" id="backBadge">Đáp án</span></div>
+            <div class="face-body"><div class="content answer" id="answerText"></div></div>
+            <div class="hint">Bấm tiếp để sang thẻ mới hoặc đánh dấu “Đã nhớ”</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="progress">
+          <h3>Tiến độ học</h3>
+          <div class="muted" id="progressText">Đang ở thẻ 1 trên tổng số thẻ.</div>
+          <div class="bar"><div id="progressBar"></div></div>
+          <div class="muted" id="knownText">Đã đánh dấu nhớ: 0 thẻ.</div>
+          <div class="status-line">Trạng thái thẻ hiện tại</div>
+          <div class="status-pill unremembered" id="cardStatusText">Chưa nhớ</div>
+        </div>
+        <div class="tips">
+          <h3>Cách học hiệu quả</h3>
+          <ul>
+            <li>Đọc câu hỏi trước, tự trả lời trong đầu rồi mới lật thẻ.</li>
+            <li>Những thẻ chưa chắc, giữ lại và ôn lặp lại đến khi tự trả lời được.</li>
+            <li>Ưu tiên tự giải thích bản chất, điểm mạnh, điểm yếu và cách giao tiếp của từng nhóm.</li>
+            <li>Mỗi lượt chỉ cần 10–15 thẻ, nhưng phải tự trả lời trước khi lật.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Mũi tên trái phải để xem câu trước sau, phím cách để lật thẻ, ấn A để đánh dấu đã nhớ, ấn Z để bỏ đã nhớ.</div>
+  </div>
+
+  <script>
+    const allCards = [{"q": "DISC là gì?", "a": "DISC là mô hình phân loại hành vi con người thành 4 nhóm chính: D, I, S, C."}, {"q": "Bản chất quan trọng nhất của DISC là gì?", "a": "DISC không phải công cụ để dán nhãn con người, mà là công cụ để hiểu xu hướng hành vi, cách giao tiếp và cách phối hợp hiệu quả hơn."}, {"q": "DISC gồm những nhóm nào?", "a": "D – Dominance, I – Influence, S – Steadiness, C – Compliance."}, {"q": "D trong DISC là gì?", "a": "D là Dominance: quyết đoán, mạnh mẽ, thích kết quả."}, {"q": "I trong DISC là gì?", "a": "I là Influence: ảnh hưởng, cởi mở, thích kết nối."}, {"q": "S trong DISC là gì?", "a": "S là Steadiness: ổn định, điềm đạm, kiên nhẫn."}, {"q": "C trong DISC là gì?", "a": "C là Compliance: cẩn thận, logic, nguyên tắc."}, {"q": "DISC có dùng để nói ai tốt hơn ai không?", "a": "Không. DISC không nói ai tốt hơn ai."}, {"q": "Mỗi nhóm DISC có điểm mạnh và điểm yếu không?", "a": "Có. Mỗi nhóm đều có điểm mạnh và điểm yếu riêng."}, {"q": "Một người có chỉ một chữ cái DISC không?", "a": "Không hẳn. Một người thường có 1–2 xu hướng nổi trội chứ không chỉ có một chữ cái duy nhất."}, {"q": "DISC là bản đồ gì?", "a": "DISC là bản đồ hành vi, không phải bản án con người."}, {"q": "Câu nói dễ nhớ về DISC là gì?", "a": "DISC không dùng để phán xét. DISC dùng để điều chỉnh cách giao tiếp."}, {"q": "Nhóm D có những đặc điểm nổi bật nào?", "a": "Nhanh, thẳng, quyết đoán, tập trung mục tiêu, muốn kết quả rõ ràng."}, {"q": "Thế mạnh của nhóm D là gì?", "a": "Dẫn dắt tốt, dám quyết, làm nhanh, không ngại áp lực."}, {"q": "Hạn chế của nhóm D là gì?", "a": "Dễ nóng, dễ làm người khác thấy bị ép, thiếu kiên nhẫn, có thể bỏ qua cảm xúc người khác."}, {"q": "Dấu hiệu nhận biết nhóm D là gì?", "a": "Nói ngắn, hỏi thẳng vào vấn đề, không thích vòng vo, ra quyết định nhanh."}, {"q": "Cách giao tiếp với nhóm D là gì?", "a": "Nói ngắn gọn, đi thẳng vào kết quả, đưa lựa chọn rõ ràng, đừng nói lan man."}, {"q": "Nhóm I có những đặc điểm nổi bật nào?", "a": "Năng lượng cao, nhiệt tình, hướng ngoại, thích giao tiếp, dễ truyền cảm hứng."}, {"q": "Thế mạnh của nhóm I là gì?", "a": "Tạo kết nối tốt, truyền động lực tốt, thuyết phục giỏi, tạo không khí tích cực."}, {"q": "Hạn chế của nhóm I là gì?", "a": "Dễ cảm tính, dễ mất tập trung, nói nhiều hơn làm, không thích chi tiết."}, {"q": "Dấu hiệu nhận biết nhóm I là gì?", "a": "Hay cười, nói chuyện sinh động, thích được ghi nhận, dễ bắt chuyện."}, {"q": "Cách giao tiếp với nhóm I là gì?", "a": "Tạo cảm xúc tích cực, nói thân thiện, khen ngợi đúng lúc, cho họ thấy sự thú vị và cơ hội."}, {"q": "Nhóm S có những đặc điểm nổi bật nào?", "a": "Điềm đạm, kiên nhẫn, ổn định, quan tâm con người, thích sự an toàn."}, {"q": "Thế mạnh của nhóm S là gì?", "a": "Biết lắng nghe, hợp tác tốt, bền bỉ, tạo cảm giác tin cậy."}, {"q": "Hạn chế của nhóm S là gì?", "a": "Ngại thay đổi, khó từ chối, dễ bị động, chậm ra quyết định."}, {"q": "Dấu hiệu nhận biết nhóm S là gì?", "a": "Nói nhẹ nhàng, không thích tranh cãi, làm việc đều đều ổn định, quan tâm sự hài hòa."}, {"q": "Cách giao tiếp với nhóm S là gì?", "a": "Nói chậm và rõ, tạo cảm giác an toàn, đừng gây áp lực mạnh, giải thích từng bước."}, {"q": "Nhóm C có những đặc điểm nổi bật nào?", "a": "Cẩn thận, logic, phân tích, chuẩn xác, tôn trọng quy trình."}, {"q": "Thế mạnh của nhóm C là gì?", "a": "Làm việc kỹ, ít sai sót, tư duy hệ thống, phân tích tốt."}, {"q": "Hạn chế của nhóm C là gì?", "a": "Cầu toàn, chậm quyết định, dễ soi lỗi, thiếu linh hoạt."}, {"q": "Dấu hiệu nhận biết nhóm C là gì?", "a": "Hay hỏi chi tiết, quan tâm số liệu, muốn rõ quy trình, không thích mơ hồ."}, {"q": "Cách giao tiếp với nhóm C là gì?", "a": "Nói có căn cứ, có số liệu và logic, trình bày rõ ràng, đừng nói cảm tính quá nhiều."}, {"q": "Ứng dụng DISC trong gia đình là gì?", "a": "Hiểu DISC giúp bớt phán xét nhau và giao tiếp phù hợp hơn."}, {"q": "Người nói thẳng theo DISC chắc chắn là vô tâm đúng không?", "a": "Không. Người nói thẳng chưa chắc vô tâm."}, {"q": "Người chậm theo DISC chắc chắn là yếu đúng không?", "a": "Không. Người chậm chưa chắc yếu."}, {"q": "Người kỹ theo DISC chắc chắn là khó chịu đúng không?", "a": "Không. Người kỹ chưa chắc khó chịu."}, {"q": "Người vui vẻ theo DISC chắc chắn là thiếu nghiêm túc đúng không?", "a": "Không. Người vui chưa chắc thiếu nghiêm túc."}, {"q": "Sai lầm 1 khi học DISC là gì?", "a": "Cho rằng DISC chia con người thành 4 hộp cứng."}, {"q": "Sự thật phía sau sai lầm 1 là gì?", "a": "Con người phức tạp hơn; DISC chỉ là mô hình đơn giản để dễ hiểu hành vi."}, {"q": "Sai lầm 2 khi học DISC là gì?", "a": "Cho rằng ai cũng nên trở thành nhóm D vì D mạnh."}, {"q": "Sự thật phía sau sai lầm 2 là gì?", "a": "Mỗi nhóm đều có giá trị riêng; đội mạnh là đội có đủ 4 kiểu."}, {"q": "Sai lầm 3 khi học DISC là gì?", "a": "Cho rằng biết DISC là đủ."}, {"q": "Sự thật phía sau sai lầm 3 là gì?", "a": "Biết mà không quan sát và điều chỉnh giao tiếp thì vô ích."}, {"q": "Sai lầm 4 khi học DISC là gì?", "a": "Cho rằng DISC đo đạo đức hay năng lực."}, {"q": "Sự thật phía sau sai lầm 4 là gì?", "a": "Không. DISC chỉ mô tả xu hướng hành vi."}, {"q": "Thông điệp chốt bài về DISC là gì?", "a": "DISC giúp ta hiểu rằng khác biệt không phải là vấn đề. Không hiểu khác biệt mới là vấn đề."}, {"q": "Câu kết mạnh của bài giảng DISC là gì?", "a": "Khi hiểu DISC, ta bớt trách người khác, bớt ép người khác giống mình, và bắt đầu giao tiếp thông minh hơn."}, {"q": "Kịch bản giảng miệng cực ngắn về DISC nói gì?", "a": "DISC là 4 kiểu hành vi phổ biến của con người: D mạnh và quyết nhanh, I vui vẻ và tạo ảnh hưởng, S ổn định và kiên nhẫn, C cẩn thận và logic; hiểu DISC giúp ta giao tiếp đúng cách với từng người."}, {"q": "Nếu gặp khách hàng nhóm C, nên giao tiếp thế nào?", "a": "Nói có căn cứ, có số liệu, logic, quy trình rõ ràng và tránh nói cảm tính quá nhiều."}, {"q": "Bài học lớn nhất sau khi học DISC là gì?", "a": "Hiểu khác biệt để bớt phán xét và giao tiếp thông minh hơn."}];
+    let cards = [];
+    let current = 0;
+    let flipped = false;
+    let known = new Set(JSON.parse(localStorage.getItem('disc_known_cards') || '[]'));
+    let viewed = new Set();
+    let sessionCount = 30;
+    let reviewUnknownOnly = false;
+    let learnerName = localStorage.getItem('disc_learner_name') || '';
+
+    function saveState() {
+      localStorage.setItem('disc_known_cards', JSON.stringify([...known]));
+      localStorage.setItem('disc_learner_name', learnerName);
+    }
+
+    function sampleCards(source, count) {
+      const arr = [...source];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, Math.min(count, arr.length));
+    }
+
+    function getBasePool() {
+      const pool = reviewUnknownOnly ? allCards.filter(c => !known.has(c.q)) : [...allCards];
+      if (!pool.length) return [...allCards];
+      return pool;
+    }
+
+    function buildSessionDeck() {
+      const pool = getBasePool();
+      cards = sampleCards(pool, sessionCount);
+      if (!cards.length) cards = sampleCards(allCards, sessionCount);
+      current = 0;
+      flipped = false;
+      viewed = new Set();
+      render();
+    }
+
+    function currentCard() {
+      return cards.length ? cards[current] : null;
+    }
+
+    function updateStats() {
+      const total = cards.length;
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('currentIndexTop').textContent = total ? `${current + 1} / ${total}` : '0 / 0';
+      document.getElementById('studiedCount').textContent = viewed.size;
+      document.getElementById('modeText').textContent = reviewUnknownOnly ? 'Chưa nhớ' : 'Toàn bộ';
+      document.getElementById('progressText').textContent = total
+        ? `Đang ở thẻ ${current + 1} trên tổng số ${total} thẻ.`
+        : 'Không có thẻ phù hợp với lựa chọn hiện tại.';
+      document.getElementById('knownText').textContent = `Đã đánh dấu nhớ: ${known.size} thẻ trên tổng 50 thẻ.`;
+      document.getElementById('progressBar').style.width = total ? `${((current + 1) / total) * 100}%` : '0%';
+      document.getElementById('learnerPill').textContent = `Người học: ${learnerName || 'Chưa nhập tên'}`;
+      document.getElementById('sessionCountPill').textContent = `Phiên học: ${cards.length} câu`;
+      document.getElementById('reviewModePill').textContent = `Chế độ: ${reviewUnknownOnly ? 'Chỉ thẻ chưa nhớ' : 'Toàn bộ thẻ'}`;
+      document.getElementById('unknownToggleBtn').textContent = `Chỉ xem thẻ chưa nhớ: ${reviewUnknownOnly ? 'Bật' : 'Tắt'}`;
+      const card = currentCard();
+      const statusEl = document.getElementById('cardStatusText');
+      const unmarkBtn = document.getElementById('unmarkBtn');
+      const flashcardEl = document.getElementById('flashcard');
+      flashcardEl.classList.remove('state-known', 'state-unknown');
+      if (!card) {
+        statusEl.textContent = 'Không có thẻ';
+        statusEl.className = 'status-pill';
+        unmarkBtn.disabled = true;
+      } else if (known.has(card.q)) {
+        statusEl.textContent = 'Đã nhớ';
+        statusEl.className = 'status-pill remembered';
+        unmarkBtn.disabled = false;
+        flashcardEl.classList.add('state-known');
+      } else {
+        statusEl.textContent = 'Chưa nhớ';
+        statusEl.className = 'status-pill unremembered';
+        unmarkBtn.disabled = true;
+        flashcardEl.classList.add('state-unknown');
+      }
+    }
+
+    function render() {
+      const flashcard = document.getElementById('flashcard');
+      if (!cards.length) {
+        document.getElementById('questionText').textContent = 'Không tìm thấy thẻ phù hợp.';
+        document.getElementById('answerText').textContent = 'Hãy bắt đầu lượt mới hoặc đổi từ khóa tìm kiếm.';
+        document.getElementById('frontBadge').textContent = 'Trống';
+        document.getElementById('backBadge').textContent = 'Trống';
+        flashcard.classList.remove('flipped');
+        updateStats();
+        return;
+      }
+      const card = currentCard();
+      viewed.add(card.q);
+      document.getElementById('questionText').textContent = card.q;
+      document.getElementById('answerText').textContent = card.a;
+      document.getElementById('frontBadge').textContent = `Thẻ ${current + 1}`;
+      document.getElementById('backBadge').textContent = known.has(card.q) ? 'Đã nhớ' : 'Đáp án';
+      flashcard.classList.toggle('flipped', flipped);
+      updateStats();
+    }
+
+    function flipCard() { if (!cards.length) return; flipped = !flipped; document.getElementById('flashcard').classList.toggle('flipped', flipped); }
+    function nextCard() { if (!cards.length) return; current = (current + 1) % cards.length; flipped = false; render(); }
+    function prevCard() { if (!cards.length) return; current = (current - 1 + cards.length) % cards.length; flipped = false; render(); }
+    function shuffleCards() { cards = sampleCards(cards, cards.length); current = 0; flipped = false; render(); }
+
+    function markKnown() {
+      if (!cards.length) return;
+      known.add(cards[current].q);
+      saveState();
+      if (reviewUnknownOnly) {
+        const currentQ = cards[current].q;
+        cards = cards.filter(c => c.q !== currentQ);
+        if (current >= cards.length) current = 0;
+        flipped = false;
+        render();
+        return;
+      }
+      render();
+      setTimeout(() => nextCard(), 120);
+    }
+
+
+    function unmarkKnown() {
+      if (!cards.length) return;
+      const q = cards[current].q;
+      if (!known.has(q)) return;
+      known.delete(q);
+      saveState();
+      render();
+    }
+
+    function openStartScreen() {
+      document.getElementById('studentName').value = learnerName;
+      document.getElementById('onlyUnknownStart').checked = reviewUnknownOnly;
+      highlightSelectedCount(sessionCount);
+      refreshUnknownNote();
+      document.getElementById('startOverlay').classList.remove('hidden');
+    }
+
+    function fillLastName() {
+      document.getElementById('studentName').value = learnerName;
+    }
+
+    function refreshUnknownNote() {
+      const note = document.getElementById('emptyUnknownNote');
+      const checked = document.getElementById('onlyUnknownStart').checked;
+      note.style.display = checked && known.size === 0 ? 'block' : 'none';
+    }
+
+    function startSession() {
+      learnerName = document.getElementById('studentName').value.trim() || 'Người học DISC';
+      reviewUnknownOnly = document.getElementById('onlyUnknownStart').checked;
+      saveState();
+      buildSessionDeck();
+      document.getElementById('startOverlay').classList.add('hidden');
+    }
+
+    function highlightSelectedCount(count) {
+      sessionCount = Number(count);
+      document.querySelectorAll('.option-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.count) === sessionCount));
+    }
+
+    function toggleUnknownReview() {
+      reviewUnknownOnly = !reviewUnknownOnly;
+      buildSessionDeck();
+      saveState();
+    }
+
+    function applySearch() {
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      const source = getBasePool();
+      const filtered = kw ? source.filter(c => (`${c.q} ${c.a}`).toLowerCase().includes(kw)) : source;
+      cards = sampleCards(filtered, sessionCount);
+      current = 0;
+      flipped = false;
+      viewed = new Set();
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      buildSessionDeck();
+    }
+
+    document.querySelectorAll('.option-btn').forEach(btn => btn.addEventListener('click', () => highlightSelectedCount(btn.dataset.count)));
+    document.getElementById('onlyUnknownStart').addEventListener('change', refreshUnknownNote);
+    document.addEventListener('keydown', (e) => {
+      const overlayOpen = !document.getElementById('startOverlay').classList.contains('hidden');
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+
+      if (overlayOpen) {
+        if (e.key === 'Enter') { e.preventDefault(); startSession(); }
+        return;
+      }
+
+      if (e.key === 'Enter' && document.activeElement === document.getElementById('searchInput')) {
+        e.preventDefault();
+        applySearch();
+        return;
+      }
+      if (typing) return;
+      if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+      else if (e.key === 'a' || e.key === 'A') { e.preventDefault(); markKnown(); }
+      else if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); unmarkKnown(); }
+    });
+
+    if (learnerName) document.getElementById('studentName').value = learnerName;
+    refreshUnknownNote();
+    openStartScreen();
+  </script>
+</body>
+</html>
